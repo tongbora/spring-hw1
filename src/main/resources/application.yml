@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: homework1
+  mongodb:
+    host: localhost:27168
+    username: istad
+    password: qwerqwer
+    database: usersDB
+    authentication-database: admin
