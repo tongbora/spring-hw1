@@ -12,6 +12,7 @@ public interface UserService {
 
     UserResponse createUser(UserCreate userCreate);
     List<UserResponse> getAllUser();
+    UserResponse getUserById(String id);
     UserResponse updateUserById(String id, UserUpdate userUpdate);
     void deleteUserByID(String id);
 }
