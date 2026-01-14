@@ -1,21 +1,26 @@
-package com.example.homework.service;
+package com.example.homework.service.impl;
 
 import com.example.homework.domain.User;
 import com.example.homework.dto.UserCreate;
+import com.example.homework.dto.UserFilter;
 import com.example.homework.dto.UserResponse;
 import com.example.homework.dto.UserUpdate;
+import com.example.homework.filter.FilteringFactory;
 import com.example.homework.mapper.UserMapper;
 import com.example.homework.repository.UserRepository;
+import com.example.homework.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService{
+public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -29,10 +34,23 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public List<UserResponse> getAllUser() {
-        return userRepository.findAll().stream()
-                .map(userMapper::toUserResponse)
-                .toList();
+    public Page<UserResponse> getAllUser(int page, int size) {
+        Sort sortByName = Sort.by(Sort.Direction.ASC, "name");
+
+        Pageable pageable = PageRequest.of(page, size, sortByName);
+        Page<User> users = userRepository.findAll(pageable);
+
+        return users.map(userMapper::toUserResponse);
+    }
+
+    @Override
+    public Page<UserResponse> filter(UserFilter filter, int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<User> filteredCourses = userRepository.findAllWithFilter(User.class,
+                FilteringFactory.parseFromParams(filter.filter(), User.class), pageable);
+        return filteredCourses.map(userMapper::toUserResponse);
     }
 
     @Override
